@@ -1,0 +1,339 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.Events;
+using System.Collections.Generic;
+
+public class NexorClient : MonoBehaviour
+{
+    private Canvas canvas;
+    private GameObject menu;
+    private readonly List<GameObject> pages = new List<GameObject>();
+
+    private readonly Color backgroundColor =
+        new Color(0.055f, 0.04f, 0.08f, 0.98f);
+
+    private readonly Color buttonColor =
+        new Color(0.15f, 0.10f, 0.22f, 1f);
+
+    private readonly Color accentColor =
+        new Color(0.65f, 0.25f, 1f, 1f);
+
+    private void Start()
+    {
+        BuildMenu();
+    }
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.M))
+            ToggleMenu();
+    }
+
+    private void BuildMenu()
+    {
+        GameObject canvasObject = new GameObject("NEXOR CLIENT Canvas");
+
+        canvas = canvasObject.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+
+        CanvasScaler scaler = canvasObject.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+
+        canvasObject.AddComponent<GraphicRaycaster>();
+
+        menu = new GameObject("NEXOR CLIENT");
+        menu.transform.SetParent(canvasObject.transform, false);
+
+        Image background = menu.AddComponent<Image>();
+        background.color = backgroundColor;
+
+        RectTransform menuRect = menu.GetComponent<RectTransform>();
+        menuRect.sizeDelta = new Vector2(650, 420);
+        menuRect.anchoredPosition = Vector2.zero;
+
+        CreateText(
+            menu,
+            "NEXOR CLIENT",
+            32,
+            new Vector2(0, 165),
+            new Vector2(600, 60),
+            TextAnchor.MiddleCenter
+        );
+
+        GameObject line = new GameObject("Accent Line");
+        line.transform.SetParent(menu.transform, false);
+
+        Image lineImage = line.AddComponent<Image>();
+        lineImage.color = accentColor;
+
+        RectTransform lineRect = line.GetComponent<RectTransform>();
+        lineRect.sizeDelta = new Vector2(560, 3);
+        lineRect.anchoredPosition = new Vector2(0, 125);
+
+        CreateButton(
+            menu,
+            "MOVEMENT",
+            new Vector2(-190, 70),
+            new Vector2(170, 55),
+            () => ShowPage("Movement")
+        );
+
+        CreateButton(
+            menu,
+            "VISUALS",
+            new Vector2(0, 70),
+            new Vector2(170, 55),
+            () => ShowPage("Visuals")
+        );
+
+        CreateButton(
+            menu,
+            "MISC",
+            new Vector2(190, 70),
+            new Vector2(170, 55),
+            () => ShowPage("Misc")
+        );
+
+        CreateButton(
+            menu,
+            "TEST",
+            new Vector2(-190, 0),
+            new Vector2(170, 55),
+            () => Debug.Log("NEXOR CLIENT test activated.")
+        );
+
+        CreateButton(
+            menu,
+            "RESET",
+            new Vector2(0, 0),
+            new Vector2(170, 55),
+            () => Debug.Log("NEXOR CLIENT reset.")
+        );
+
+        CreateButton(
+            menu,
+            "CLOSE",
+            new Vector2(190, 0),
+            new Vector2(170, 55),
+            ToggleMenu
+        );
+
+        CreateText(
+            menu,
+            "NEXOR CLIENT • DEBUG MENU",
+            15,
+            new Vector2(0, -165),
+            new Vector2(600, 40),
+            TextAnchor.MiddleCenter
+        );
+    }
+
+    private void ShowPage(string pageName)
+    {
+        foreach (GameObject page in pages)
+        {
+            if (page != null)
+                Destroy(page);
+        }
+
+        pages.Clear();
+
+        GameObject pageObject = new GameObject(
+            "NEXOR CLIENT " + pageName + " Page"
+        );
+
+        pageObject.transform.SetParent(menu.transform, false);
+
+        Image pageBackground = pageObject.AddComponent<Image>();
+        pageBackground.color =
+            new Color(0.08f, 0.06f, 0.11f, 0.98f);
+
+        RectTransform pageRect =
+            pageObject.GetComponent<RectTransform>();
+
+        pageRect.sizeDelta = new Vector2(580, 260);
+        pageRect.anchoredPosition = new Vector2(0, -25);
+
+        CreateText(
+            pageObject,
+            pageName.ToUpper(),
+            24,
+            new Vector2(0, 90),
+            new Vector2(500, 50),
+            TextAnchor.MiddleCenter
+        );
+
+        if (pageName == "Movement")
+        {
+            CreateButton(
+                pageObject,
+                "SPEED TEST",
+                new Vector2(-130, 20),
+                new Vector2(180, 50),
+                () => Debug.Log("Movement speed test.")
+            );
+
+            CreateButton(
+                pageObject,
+                "JUMP TEST",
+                new Vector2(130, 20),
+                new Vector2(180, 50),
+                () => Debug.Log("Movement jump test.")
+            );
+        }
+
+        if (pageName == "Visuals")
+        {
+            CreateButton(
+                pageObject,
+                "UI EFFECT",
+                new Vector2(-130, 20),
+                new Vector2(180, 50),
+                () => Debug.Log("Visual effect activated.")
+            );
+
+            CreateButton(
+                pageObject,
+                "RESET VISUALS",
+                new Vector2(130, 20),
+                new Vector2(180, 50),
+                () => Debug.Log("Visuals reset.")
+            );
+        }
+
+        if (pageName == "Misc")
+        {
+            CreateButton(
+                pageObject,
+                "DEBUG INFO",
+                new Vector2(-130, 20),
+                new Vector2(180, 50),
+                () => Debug.Log("NEXOR CLIENT debug info.")
+            );
+
+            CreateButton(
+                pageObject,
+                "TEST EFFECT",
+                new Vector2(130, 20),
+                new Vector2(180, 50),
+                () => Debug.Log("Misc effect activated.")
+            );
+        }
+
+        CreateButton(
+            pageObject,
+            "BACK",
+            new Vector2(0, -75),
+            new Vector2(180, 50),
+            () =>
+            {
+                Destroy(pageObject);
+                pages.Remove(pageObject);
+            }
+        );
+
+        pages.Add(pageObject);
+    }
+
+    private GameObject CreateButton(
+        GameObject parent,
+        string text,
+        Vector2 position,
+        Vector2 size,
+        UnityAction action
+    )
+    {
+        GameObject buttonObject =
+            new GameObject(text + " Button");
+
+        buttonObject.transform.SetParent(parent.transform, false);
+
+        Image image = buttonObject.AddComponent<Image>();
+        image.color = buttonColor;
+
+        Button button = buttonObject.AddComponent<Button>();
+
+        button.targetGraphic = image;
+        button.onClick.AddListener(action);
+
+        ColorBlock colors = button.colors;
+
+        colors.normalColor = buttonColor;
+        colors.highlightedColor =
+            new Color(
+                accentColor.r,
+                accentColor.g,
+                accentColor.b,
+                0.8f
+            );
+
+        colors.pressedColor = accentColor;
+        colors.selectedColor = buttonColor;
+
+        button.colors = colors;
+
+        RectTransform rect =
+            buttonObject.GetComponent<RectTransform>();
+
+        rect.sizeDelta = size;
+        rect.anchoredPosition = position;
+
+        CreateText(
+            buttonObject,
+            text,
+            16,
+            Vector2.zero,
+            size,
+            TextAnchor.MiddleCenter
+        );
+
+        return buttonObject;
+    }
+
+    private GameObject CreateText(
+        GameObject parent,
+        string text,
+        int fontSize,
+        Vector2 position,
+        Vector2 size,
+        TextAnchor alignment
+    )
+    {
+        GameObject textObject =
+            new GameObject("Text");
+
+        textObject.transform.SetParent(
+            parent.transform,
+            false
+        );
+
+        Text textComponent =
+            textObject.AddComponent<Text>();
+
+        textComponent.text = text;
+
+        textComponent.font =
+            Resources.GetBuiltinResource<Font>(
+                "LegacyRuntime.ttf"
+            );
+
+        textComponent.fontSize = fontSize;
+        textComponent.alignment = alignment;
+        textComponent.color = Color.white;
+
+        RectTransform rect =
+            textObject.GetComponent<RectTransform>();
+
+        rect.sizeDelta = size;
+        rect.anchoredPosition = position;
+
+        return textObject;
+    }
+
+    private void ToggleMenu()
+    {
+        if (menu != null)
+            menu.SetActive(!menu.activeSelf);
+    }
+}
